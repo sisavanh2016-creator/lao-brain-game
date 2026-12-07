@@ -263,7 +263,7 @@ const LV = { easy: 'ງ່າຍ', medium: 'ກາງ', hard: 'ຍາກ' };
 const SUBJ = { math: '🔢 ຄິດເລກ', english: '🔤 ພາສາອັງກິດ' };
 const MODE = { live: '⚡ ແຂ່ງພ້ອມກັນ', turns: '🔁 ຜັດກັນຫຼິ້ນ' };
 const STUN = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' },
-  { urls: ['turn:openrelay.metered.ca:80', 'turn:openrelay.metered.ca:443', 'turn:openrelay.metered.ca:443?transport=tcp'], username: 'openrelayproject', credential: 'openrelayproject' }];
+  { urls: ['turn:global.relay.metered.ca:80', 'turn:global.relay.metered.ca:80?transport=tcp', 'turn:global.relay.metered.ca:443', 'turns:global.relay.metered.ca:443?transport=tcp'], username: 'e27d71197e52c15ea2b97f90', credential: '3jb4F6/icZW67Lpq' }];
 
 const $app = document.getElementById('app'), $view = document.getElementById('view'), $side = document.getElementById('side');
 const S = { me: null, offset: 0, cfg: {}, form: { subject: 'math', level: 'easy', mode: 'live', max: 4 }, room: null, code: null, unsub: [], qs: null, host: false, picked: null, tmr: null, my: { correct: 0, total: 0, seen: {} }, saved: false, key: '', isAdmin: false };
