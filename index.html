@@ -530,6 +530,44 @@ function viewRules() {
     h('div', { style: 'white-space:pre-wrap', text: S.cfg.rules || '• ເກມນີ້ຫຼິ້ນຟຣີ ບໍ່ມີຄ່າສະໝັກ.\n• ຄະແນນສະສົມຕະຫຼອດເດືອນ ຈາກການຫຼິ້ນ ແລະ ຄວາມຖືກຕ້ອງ.\n• 3 ອັນດັບທຳອິດ ໃນແຕ່ລະກຸ່ມອາຍຸ ໄດ້ຮັບເງິນລາງວັນ ໂອນເຂົ້າບັນຊີຂອງພໍ່ແມ່/ຜູ້ປົກຄອງ (ກຸ່ມ 17 ຂຶ້ນໄປ ໂອນເຂົ້າບັນຊີຂອງຕົນເອງໄດ້).\n• ຜູ້ໄດ້ຮັບລາງວັນ ຕ້ອງໃຫ້ຂໍ້ມູນພໍ່ແມ່/ຜູ້ປົກຄອງ ແລະ ຢືນຢັນຕົວຕົນ ກ່ອນຮັບເງິນ.\n• ໜຶ່ງຄົນ ໜຶ່ງບັນຊີ. ບັນຊີທີ່ສົງໄສວ່າໂກງ ຈະຖືກກວດ ແລະ ອາດຖືກຕັດສິດ.\n• ຜູ້ຈັດມີສິດຕັດສິນສຸດທ້າຍ.' }),
     h('button', { class: 'btn gray', text: '← ກັບ', onclick: viewHome })])]);
 }
+
+// ---------- ຝຶກຄົນດຽວ (ບໍ່ບັນທຶກຄະແນນ) ----------
+const P = { qs: [], i: 0, ok: 0, picked: -1, subject: '', level: '' };
+function startPractice() {
+  P.subject = S.form.subject; P.level = S.form.level;
+  P.qs = makeQuestions(P.subject, P.level, 10); P.i = 0; P.ok = 0; P.picked = -1;
+  viewPractice();
+}
+function viewPractice() {
+  if (P.i >= P.qs.length) return viewPracticeEnd();
+  const q = P.qs[P.i], done = P.picked >= 0, em = q.k === 'word';
+  const chs = q.ch.map((c, i) => {
+    const b = h('button', { text: c, onclick: () => {
+      if (P.picked >= 0) return; P.picked = i; const good = i === q.a; if (good) { P.ok++; sOK(); } else sBAD(); viewPractice();
+    } });
+    if (done) { b.disabled = true; if (i === q.a) b.classList.add('ok'); else if (i === P.picked) b.classList.add('bad'); }
+    return b;
+  });
+  mount([
+    h('div', { class: 'top' }, [h('span', { class: 'me', text: '🎯 ຝຶກ · ' + SUBJ[P.subject] + ' · ຂໍ້ ' + (P.i + 1) + '/' + P.qs.length }), h('button', { text: 'ອອກ', onclick: viewHome })]),
+    h('div', { class: 'card q' }, [
+      q.e ? h('div', { class: 'pic', text: q.e }) : null, q.l ? h('div', { class: 'lao', text: q.l }) : null,
+      q.k === 'math' ? h('div', { class: 'big', text: q.p }) : q.k === 'word' ? h('div', { class: 'word', text: q.p }) : h('div', { class: 'p', text: q.p }),
+      h('div', { class: 'ch' + (em ? ' em' : '') }, chs),
+      done ? h('div', { class: 'banner' + (P.picked === q.a ? ' me' : ''), text: P.picked === q.a ? '✅ ຖືກຕ້ອງ!' : '❌ ຄຳຕອບທີ່ຖືກ: ' + q.ch[q.a] }) : null,
+      done ? h('button', { class: 'btn green', text: P.i + 1 >= P.qs.length ? 'ເບິ່ງຜົນ' : 'ຂໍ້ຕໍ່ໄປ →', onclick: () => { P.i++; P.picked = -1; viewPractice(); } }) : null
+    ])
+  ]);
+}
+function viewPracticeEnd() {
+  const n = P.qs.length, pct = Math.round(100 * P.ok / n);
+  mount([h('div', { class: 'card win' }, [h('div', { class: 'trophy', text: pct >= 80 ? '🏆' : pct >= 50 ? '👍' : '💪' }),
+    h('h2', { text: 'ຕອບຖືກ ' + P.ok + ' ຈາກ ' + n + ' ຂໍ້ (' + pct + '%)' }),
+    h('p', { class: 'small', text: 'ການຝຶກຄົນດຽວ ບໍ່ນັບເຂົ້າຄະແນນສະສົມ.' }),
+    h('button', { class: 'btn green', text: '🔁 ຝຶກອີກຄັ້ງ', onclick: startPractice }),
+    h('button', { class: 'btn gray', text: '← ກັບໜ້າຫຼັກ', onclick: viewHome })])]);
+  if (pct >= 80) { try { confetti(); } catch (e) { } }
+}
 async function viewHome() {
   leaveRoomLocal(); $side.textContent = '';
   const err = h('div', { class: 'err' });
@@ -546,6 +584,8 @@ async function viewHome() {
       h('label', { text: 'ຈຳນວນຄົນສູງສຸດ' }),
       h('div', { class: 'row' }, [2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => h('button', { class: 'chip num' + (f.max === n ? ' on' : ''), text: String(n), onclick: () => { f.max = n; viewHome(); } }))),
       h('button', { class: 'btn green', text: 'ສ້າງຫ້ອງ', onclick: createRoom })]),
+    h('div', { class: 'card' }, [h('h2', { text: '🎯 ຝຶກຄົນດຽວ' }), h('p', { class: 'small', text: 'ຫຼິ້ນຄົນດຽວ ຝຶກທັກສະ ບໍ່ຈັບເວລາ ແລະ ບໍ່ນັບເຂົ້າຄະແນນສະສົມ. ໃຊ້ວິຊາ ແລະ ລະດັບທີ່ເລືອກຢູ່ຂ້າງເທິງ.' }),
+      h('button', { class: 'btn orange', text: 'ເລີ່ມຝຶກ (' + SUBJ[f.subject] + ' · ' + LV[f.level] + ')', onclick: () => startPractice() })]),
     h('div', { class: 'card' }, [h('h2', { text: '🔑 ເຂົ້າຫ້ອງດ້ວຍລະຫັດ' }), codeIn, err,
       h('button', { class: 'btn orange', text: 'ເຂົ້າຫ້ອງ', onclick: () => { const c = codeIn.value.trim().toUpperCase(); if (!/^[A-Z2-9]{5}$/.test(c)) { err.textContent = 'ລະຫັດມີ 5 ຕົວ'; err.style.display = 'block'; return; } joinRoom(c); } })]),
     open
