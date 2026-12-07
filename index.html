@@ -88,6 +88,10 @@ small.hint{color:var(--mut)}
 textarea{width:100%;font:inherit;padding:10px;border:2px solid #e5e7eb;border-radius:12px}
 .tbl td,.tbl th{padding:6px 8px;border-bottom:1px solid #e5e7eb;text-align:left}
 .tbl{width:100%;border-collapse:collapse;font-size:15px}
+
+.subj{display:grid;gap:10px;margin:6px 0 12px}
+.subjb{font:inherit;font-size:22px;font-weight:700;padding:18px 12px;border-radius:16px;border:3px solid #cfd8ea;background:#fff;color:#334;cursor:pointer}
+.subjb.on{background:linear-gradient(135deg,#4f8cff,#7b5cff);color:#fff;border-color:#3b5bdb;box-shadow:0 4px 14px rgba(79,92,255,.45);transform:scale(1.02)}
 </style></head><body>
 <div id="app"><div id="view"><h1 style="color:#fff">🧠 ກຳລັງໂຫຼດ...</h1></div><div id="side"></div></div>
 <canvas id="fx"></canvas>
@@ -564,7 +568,7 @@ function prizeBanner() {
   const c = S.cfg || {}, d = new Date(), end = new Date(d.getFullYear(), d.getMonth() + 1, 1), days = Math.max(0, Math.ceil((end - d) / 864e5));
   return h('div', { class: 'prize' }, [
     h('b', { text: '🎁 ທຶນການສຶກສາປະຈຳເດືອນ' }),
-    h('div', { text: c.prize || '3 ອັນດັບທຳອິດ ໄດ້ຮັບເງິນລາງວັນທຸກເດືອນ (ແຍກຕາມກຸ່ມອາຍຸ)' }),
+    h('div', { text: c.prize || 'ເງິນລາງວັນທຸກເດືອນ (ແຍກຕາມກຸ່ມອາຍຸ): ອັນດັບ 1 ໄດ້ 300,000 ກີບ, ອັນດັບ 2 ໄດ້ 200,000 ກີບ, ອັນດັບ 3 ໄດ້ 100,000 ກີບ' }),
     h('div', { class: 'small', style: 'color:#78350f', text: 'ເຫຼືອອີກ ' + days + ' ມື້ ກ່ອນສິ້ນເດືອນ' }),
     c.sponsor || c.logo ? h('div', {}, [c.logo ? h('img', { src: c.logo, alt: '' }) : null, c.sponsor ? h('span', { text: 'ຜູ້ສະໜັບສະໜູນ: ' + c.sponsor }) : null]) : null,
     h('button', { class: 'chip', style: 'margin-top:6px;min-width:0;flex:none', text: 'ອ່ານກົດ', onclick: viewRules })
@@ -616,7 +620,7 @@ function viewPracticeEnd() {
 async function viewHome() {
   leaveRoomLocal(); $side.textContent = '';
   const err = h('div', { class: 'err' });
-  const codeIn = h('input', { placeholder: 'ໃສ່ລະຫັດຫ້ອງ (5 ຕົວ)', maxlength: 5, autocapitalize: 'characters', style: 'text-transform:uppercase;text-align:center;font-size:22px' });
+  const codeIn = h('input', { placeholder: 'ໃສ່ລະຫັດຫ້ອງ (5 ຕົວ)', maxlength: 5, autocapitalize: 'characters', style: 'text-transform:uppercase;text-align:center;font-size:16px;padding:8px;min-width:0' });
   const f = S.form;
   const opt = (obj, key, cls) => h('div', { class: 'row' }, Object.keys(obj).map(k => h('button', { class: 'chip' + (f[key] === k ? ' on' : ''), text: obj[k], onclick: () => { f[key] = k; viewHome(); } })));
   const goal = h('div', { class: 'goal', text: '⏳ ກຳລັງໂຫຼດຄະແນນ...' });
@@ -625,14 +629,11 @@ async function viewHome() {
     topbar(), prizeBanner(), goal,
     h('div', { class: 'card' }, [
       h('h2', { text: '🎮 ສ້າງຫ້ອງໃໝ່' }),
-      opt(SUBJ, 'subject'), h('label', { text: 'ລະດັບ' }), opt(LV, 'level'), h('label', { text: 'ແບບຫຼິ້ນ' }), opt(MODE, 'mode'),
+      h('label', { text: 'ເລືອກປະເພດເກມ' }), h('div', { class: 'subj' }, Object.keys(SUBJ).map(k => h('button', { class: 'subjb' + (f.subject === k ? ' on' : ''), text: SUBJ[k], onclick: () => { f.subject = k; viewHome(); } }))), h('label', { text: 'ລະດັບ' }), opt(LV, 'level'), h('label', { text: 'ແບບຫຼິ້ນ' }), opt(MODE, 'mode'),
       h('label', { text: 'ຈຳນວນຄົນສູງສຸດ' }),
       h('div', { class: 'row' }, [2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => h('button', { class: 'chip num' + (f.max === n ? ' on' : ''), text: String(n), onclick: () => { f.max = n; viewHome(); } }))),
       h('button', { class: 'btn green', text: 'ສ້າງຫ້ອງ', onclick: createRoom })]),
-    h('div', { class: 'card' }, [h('h2', { text: '🎯 ຝຶກຄົນດຽວ' }), h('p', { class: 'small', text: 'ຫຼິ້ນຄົນດຽວ ຝຶກທັກສະ ບໍ່ຈັບເວລາ ແລະ ບໍ່ນັບເຂົ້າຄະແນນສະສົມ. ໃຊ້ວິຊາ ແລະ ລະດັບທີ່ເລືອກຢູ່ຂ້າງເທິງ.' }),
-      h('button', { class: 'btn orange', text: 'ເລີ່ມຝຶກ (' + SUBJ[f.subject] + ' · ' + LV[f.level] + ')', onclick: () => startPractice() })]),
-    h('div', { class: 'card' }, [h('h2', { text: '🔑 ເຂົ້າຫ້ອງດ້ວຍລະຫັດ' }), codeIn, err,
-      h('button', { class: 'btn orange', text: 'ເຂົ້າຫ້ອງ', onclick: () => { const c = codeIn.value.trim().toUpperCase(); if (!/^[A-Z2-9]{5}$/.test(c)) { err.textContent = 'ລະຫັດມີ 5 ຕົວ'; err.style.display = 'block'; return; } joinRoom(c); } })]),
+    h('div', { class: 'card', style: 'padding:10px' }, [h('div', { class: 'small', text: '🔑 ມີລະຫັດຫ້ອງ? ເຂົ້າຫ້ອງ' }), h('div', { class: 'row' }, [codeIn, h('button', { class: 'btn orange', style: 'flex:none;width:auto;padding:8px 14px;font-size:15px;margin:0', text: 'ເຂົ້າ', onclick: () => { const c = codeIn.value.trim().toUpperCase(); if (!/^[A-Z2-9]{5}$/.test(c)) { err.textContent = 'ລະຫັດມີ 5 ຕົວ'; err.style.display = 'block'; return; } joinRoom(c); } })]), err]),
     open
   ]);
   listOpen(open);
@@ -683,7 +684,7 @@ async function viewBoard(age) {
 // ---------- admin ----------
 async function viewAdmin() {
   const out = h('div', { class: 'small' }), u = h('input', { placeholder: 'ຊື່ຜູ້ໃຊ້ທີ່ລືມລະຫັດ', autocapitalize: 'none' });
-  const c = S.cfg || {}, prize = h('textarea', { rows: 3, text: c.prize || '' }), sp = h('input', { value: c.sponsor || '', placeholder: 'ຊື່ຜູ້ສະໜັບສະໜູນ' }), logo = h('input', { value: c.logo || '', placeholder: 'ລິ້ງຮູບໂລໂກ້ (https://...)' }), rules = h('textarea', { rows: 6, text: c.rules || '' });
+  const c = S.cfg || {}, prize = h('textarea', { rows: 3, text: c.prize || 'ເງິນລາງວັນທຸກເດືອນ (ແຍກຕາມກຸ່ມອາຍຸ): ອັນດັບ 1 ໄດ້ 300,000 ກີບ, ອັນດັບ 2 ໄດ້ 200,000 ກີບ, ອັນດັບ 3 ໄດ້ 100,000 ກີບ' }), sp = h('input', { value: c.sponsor || '', placeholder: 'ຊື່ຜູ້ສະໜັບສະໜູນ' }), logo = h('input', { value: c.logo || '', placeholder: 'ລິ້ງຮູບໂລໂກ້ (https://...)' }), rules = h('textarea', { rows: 6, text: c.rules || '' });
   const list = await loadMonth(monthKey());
   const rows = Object.entries(list).map(([k, v]) => ({ u: k, ...v })).sort((a, b) => b.pts - a.pts);
   mount([h('h1', { text: '🔧 ຜູ້ດູແລ' }),
