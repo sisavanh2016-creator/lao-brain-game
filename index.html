@@ -335,8 +335,8 @@ function viewAuth(mode) {
   const p = h('input', { type: 'password', placeholder: 'ຢ່າງໜ້ອຍ 4 ຕົວ', autocomplete: isReg || isReset ? 'new-password' : 'current-password', maxlength: 30 });
   const code = h('input', { placeholder: 'ລະຫັດຈາກຜູ້ດູແລ (6 ໂຕເລກ)', maxlength: 12 });
   let age = '';
-  const ageRow = h('div', { class: 'row' }, ['10-12', '13-16'].map(a => {
-    const b = h('button', { class: 'chip', text: 'ອາຍຸ ' + a + ' ປີ', onclick: () => { age = a; ageRow.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); } });
+  const ageRow = h('div', { class: 'row' }, ['10-12', '13-16', '17+'].map(a => {
+    const b = h('button', { class: 'chip', text: a === '17+' ? 'ອາຍຸ 17 ປີຂຶ້ນໄປ' : 'ອາຍຸ ' + a + ' ປີ', onclick: () => { age = a; ageRow.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); } });
     return b;
   }));
   const go = h('button', { class: 'btn', text: isReg ? 'ສະໝັກ ແລະ ເຂົ້າຫຼິ້ນ' : isReset ? 'ຕັ້ງລະຫັດໃໝ່' : 'ເຂົ້າສູ່ລະບົບ' });
@@ -399,7 +399,7 @@ function prizeBanner() {
   const c = S.cfg || {}, d = new Date(), end = new Date(d.getFullYear(), d.getMonth() + 1, 1), days = Math.max(0, Math.ceil((end - d) / 864e5));
   return h('div', { class: 'prize' }, [
     h('b', { text: '🎁 ທຶນການສຶກສາປະຈຳເດືອນ' }),
-    h('div', { text: c.prize || '3 ອັນດັບທຳອິດ ໄດ້ຮັບເງິນລາງວັນທຸກເດືອນ (ແຍກອາຍຸ 10-12 ແລະ 13-16)' }),
+    h('div', { text: c.prize || '3 ອັນດັບທຳອິດ ໄດ້ຮັບເງິນລາງວັນທຸກເດືອນ (ແຍກກຸ່ມອາຍຸ 10-12, 13-16 ແລະ 17 ຂຶ້ນໄປ)' }),
     h('div', { class: 'small', style: 'color:#78350f', text: 'ເຫຼືອອີກ ' + days + ' ມື້ ກ່ອນສິ້ນເດືອນ' }),
     c.sponsor || c.logo ? h('div', {}, [c.logo ? h('img', { src: c.logo, alt: '' }) : null, c.sponsor ? h('span', { text: 'ຜູ້ສະໜັບສະໜູນ: ' + c.sponsor }) : null]) : null,
     h('button', { class: 'chip', style: 'margin-top:6px;min-width:0;flex:none', text: 'ອ່ານກົດ', onclick: viewRules })
@@ -407,7 +407,7 @@ function prizeBanner() {
 }
 function viewRules() {
   mount([h('h1', { text: '📜 ກົດຂອງທຶນການສຶກສາ' }), h('div', { class: 'card' }, [
-    h('div', { style: 'white-space:pre-wrap', text: S.cfg.rules || '• ເກມນີ້ຫຼິ້ນຟຣີ ບໍ່ມີຄ່າສະໝັກ.\n• ຄະແນນສະສົມຕະຫຼອດເດືອນ ຈາກການຫຼິ້ນ ແລະ ຄວາມຖືກຕ້ອງ.\n• 3 ອັນດັບທຳອິດ ໃນແຕ່ລະກຸ່ມອາຍຸ ໄດ້ຮັບເງິນລາງວັນ ໂອນເຂົ້າບັນຊີຂອງພໍ່ແມ່/ຜູ້ປົກຄອງ.\n• ຜູ້ໄດ້ຮັບລາງວັນ ຕ້ອງໃຫ້ຂໍ້ມູນພໍ່ແມ່/ຜູ້ປົກຄອງ ແລະ ຢືນຢັນຕົວຕົນ ກ່ອນຮັບເງິນ.\n• ໜຶ່ງຄົນ ໜຶ່ງບັນຊີ. ບັນຊີທີ່ສົງໄສວ່າໂກງ ຈະຖືກກວດ ແລະ ອາດຖືກຕັດສິດ.\n• ຜູ້ຈັດມີສິດຕັດສິນສຸດທ້າຍ.' }),
+    h('div', { style: 'white-space:pre-wrap', text: S.cfg.rules || '• ເກມນີ້ຫຼິ້ນຟຣີ ບໍ່ມີຄ່າສະໝັກ.\n• ຄະແນນສະສົມຕະຫຼອດເດືອນ ຈາກການຫຼິ້ນ ແລະ ຄວາມຖືກຕ້ອງ.\n• 3 ອັນດັບທຳອິດ ໃນແຕ່ລະກຸ່ມອາຍຸ ໄດ້ຮັບເງິນລາງວັນ ໂອນເຂົ້າບັນຊີຂອງພໍ່ແມ່/ຜູ້ປົກຄອງ (ກຸ່ມ 17 ຂຶ້ນໄປ ໂອນເຂົ້າບັນຊີຂອງຕົນເອງໄດ້).\n• ຜູ້ໄດ້ຮັບລາງວັນ ຕ້ອງໃຫ້ຂໍ້ມູນພໍ່ແມ່/ຜູ້ປົກຄອງ ແລະ ຢືນຢັນຕົວຕົນ ກ່ອນຮັບເງິນ.\n• ໜຶ່ງຄົນ ໜຶ່ງບັນຊີ. ບັນຊີທີ່ສົງໄສວ່າໂກງ ຈະຖືກກວດ ແລະ ອາດຖືກຕັດສິດ.\n• ຜູ້ຈັດມີສິດຕັດສິນສຸດທ້າຍ.' }),
     h('button', { class: 'btn gray', text: '← ກັບ', onclick: viewHome })])]);
 }
 async function viewHome() {
@@ -448,8 +448,8 @@ async function viewHome() {
   t += '\n🎯 ມື້ນີ້ ' + Math.min(today, PTS.dailyGames) + '/' + PTS.dailyGames + ' ເກມ (ຄົບ +' + PTS.daily + ')' + (p.streak > 1 ? ' · 🔥 ຕິດຕໍ່ກັນ ' + p.streak + ' ມື້' : '');
   if (acc(mine) != null) t += '\n📈 ຖືກຕ້ອງ ' + acc(mine) + '%' + (acc(pm) != null ? ' (ເດືອນກ່ອນ ' + acc(pm) + '%)' : '');
   goal.style.whiteSpace = 'pre-line'; goal.textContent = t;
-  const lw = ['10-12', '13-16'].map(a => [a, ranked(prev, a).slice(0, 3)]).filter(x => x[1].length);
-  if (lw.length) $view.appendChild(h('div', { class: 'card' }, [h('h2', { text: '🏅 ຜູ້ຊະນະເດືອນກ່ອນ' })].concat(lw.map(([a, l]) => h('div', { class: 'small', text: a + ' ປີ: ' + l.map((x, i) => ['🥇', '🥈', '🥉'][i] + ' ' + (x.name || x.u)).join('  ') })))));
+  const lw = ['10-12', '13-16', '17+'].map(a => [a, ranked(prev, a).slice(0, 3)]).filter(x => x[1].length);
+  if (lw.length) $view.appendChild(h('div', { class: 'card' }, [h('h2', { text: '🏅 ຜູ້ຊະນະເດືອນກ່ອນ' })].concat(lw.map(([a, l]) => h('div', { class: 'small', text: (a === '17+' ? '17 ຂຶ້ນໄປ' : a + ' ປີ') + ': ' + l.map((x, i) => ['🥇', '🥈', '🥉'][i] + ' ' + (x.name || x.u)).join('  ') })))));
 }
 async function listOpen(box) {
   box.textContent = '';
@@ -468,7 +468,7 @@ async function viewBoard(age) {
   age = typeof age === 'string' ? age : S.me.age;
   const list = ranked(await loadMonth(monthKey()), age);
   const body = h('div', { class: 'card' }, [h('h2', { text: '🏆 ອັນດັບເດືອນນີ້' }),
-    h('div', { class: 'tabs' }, ['10-12', '13-16'].map(a => h('button', { class: a === age ? 'on' : '', text: a + ' ປີ', onclick: () => viewBoard(a) })))]);
+    h('div', { class: 'tabs' }, ['10-12', '13-16', '17+'].map(a => h('button', { class: a === age ? 'on' : '', text: a === '17+' ? '17 ຂຶ້ນໄປ' : a + ' ປີ', onclick: () => viewBoard(a) })))]);
   if (!list.length) body.appendChild(h('p', { text: 'ຍັງບໍ່ມີໃຜຫຼິ້ນ' }));
   list.slice(0, 20).forEach((x, i) => body.appendChild(h('div', { class: 'rank' }, [h('b', { class: 'pos', text: ['🥇', '🥈', '🥉'][i] || String(i + 1) }), h('span', { style: 'flex:1;font-weight:' + (x.u === S.me.u ? 800 : 600), text: x.name || x.u }), h('span', { text: x.pts + ' ຄະແນນ' })])));
   body.appendChild(h('button', { class: 'btn gray', text: '← ກັບ', onclick: viewHome }));
