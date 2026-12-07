@@ -262,11 +262,12 @@ const COLORS = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#06b6d4', '#6366f1'
 const LV = { easy: 'ງ່າຍ', medium: 'ກາງ', hard: 'ຍາກ' };
 const SUBJ = { math: '🔢 ຄິດເລກ', english: '🔤 ພາສາອັງກິດ' };
 const MODE = { live: '⚡ ແຂ່ງພ້ອມກັນ', turns: '🔁 ຜັດກັນຫຼິ້ນ' };
-const STUN = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }];
+const STUN = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' },
+  { urls: ['turn:openrelay.metered.ca:80', 'turn:openrelay.metered.ca:443', 'turn:openrelay.metered.ca:443?transport=tcp'], username: 'openrelayproject', credential: 'openrelayproject' }];
 
 const $app = document.getElementById('app'), $view = document.getElementById('view'), $side = document.getElementById('side');
 const S = { me: null, offset: 0, cfg: {}, form: { subject: 'math', level: 'easy', mode: 'live', max: 4 }, room: null, code: null, unsub: [], qs: null, host: false, picked: null, tmr: null, my: { correct: 0, total: 0, seen: {} }, saved: false, key: '', isAdmin: false };
-let V = { stream: null, pcs: {}, on: false, muted: false, unsub: null };
+let V = { stream: null, pcs: {}, on: false, muted: false, unsub: null, st: {} };
 
 function h(tag, a, kids) {
   const e = document.createElement(tag);
@@ -566,7 +567,7 @@ function viewLobby() {
     h('div', { class: 'card' }, [h('div', { class: 'small', style: 'text-align:center', text: 'ລະຫັດຫ້ອງ' }), h('div', { class: 'code', text: S.code }),
       h('button', { class: 'btn gray', text: '📋 ສົ່ງລິ້ງຊວນໝູ່', onclick: async () => { try { if (navigator.share) await navigator.share({ title: 'ເກມຝຶກສະໝອງ', text: 'ມາຫຼິ້ນເກມນຳກັນ ລະຫັດຫ້ອງ ' + S.code, url: link }); else { await navigator.clipboard.writeText(link); toast('ກັອບປີ້ລິ້ງແລ້ວ'); } } catch (e) {} } })]),
     list,
-    S.host ? h('button', { class: 'btn green', disabled: can ? null : 'disabled', text: can ? '▶️ ເລີ່ມເກມ' : 'ລໍຖ້າໝູ່ຢ່າງໜ້ອຍ 1 ຄົນ...', onclick: startGame }) : h('div', { class: 'banner', text: 'ລໍຖ້າເຈົ້າຂອງຫ້ອງເລີ່ມເກມ...' })
+    S.host ? h('button', Object.assign({ class: 'btn green', text: can ? '▶️ ເລີ່ມເກມ' : 'ລໍຖ້າໝູ່ຢ່າງໜ້ອຍ 1 ຄົນ...', onclick: startGame }, can ? {} : { disabled: 'disabled' })) : h('div', { class: 'banner', text: 'ລໍຖ້າເຈົ້າຂອງຫ້ອງເລີ່ມເກມ...' })
   ]);
 }
 function playerRow(p, i, extra) {
@@ -707,6 +708,7 @@ function renderVoiceBar() {
   const me = S.room && S.room.players && S.room.players[S.me.uid];
   if (!V.on) v.appendChild(h('button', { text: '🎙️ ເປີດສຽງຄຸຍ', onclick: voiceOn }));
   else { v.appendChild(h('button', { class: V.muted ? '' : 'on', text: V.muted ? '🔇 ປິດໄມຢູ່' : '🎙️ ໄມເປີດ', onclick: () => { V.muted = !V.muted; if (V.stream) V.stream.getAudioTracks().forEach(t => t.enabled = !V.muted && !(me && me.hostMuted)); renderVoiceBar(); } })); v.appendChild(h('button', { text: 'ອອກຈາກສຽງ', onclick: () => voiceOff(false) })); }
+  if (V.on) { const L = { connecting: 'ກຳລັງເຊື່ອມ...', connected: '✓ ໄດ້ຍິນກັນແລ້ວ', slow: '⚠ ເຊື່ອມຊ້າ/ບໍ່ໄດ້', failed: '✗ ເຊື່ອມບໍ່ໄດ້', disconnected: '⚠ ຫຼຸດ', tap: '👆 ແຕະເພື່ອເປີດສຽງ', new: 'ກຳລັງເຊື່ອມ...' }; Object.keys(V.st).forEach(uid => { const p = S.room && S.room.players && S.room.players[uid]; v.appendChild(h('span', { class: 'small', style: 'width:100%', text: '🎧 ' + (p ? p.name : '') + ': ' + (L[V.st[uid]] || V.st[uid]) })); }); if (!Object.keys(V.st).length) v.appendChild(h('span', { class: 'small', style: 'width:100%', text: 'ລໍຖ້າໝູ່ເປີດສຽງ...' })); }
   if (me && me.hostMuted) v.appendChild(h('span', { class: 'small', text: 'ເຈົ້າຂອງຫ້ອງປິດໄມຂອງເຈົ້າ' }));
   if (!V.on) v.appendChild(h('span', { class: 'small', text: 'ກົດເພື່ອຄຸຍກັບໝູ່ (ໃສ່ຫູຟັງຈະດີກວ່າ)' }));
 }
@@ -740,12 +742,13 @@ function makePc(uid, initiator) {
   const pc = new RTCPeerConnection({ iceServers: STUN }); pc._q = []; pc._ok = false; V.pcs[uid] = pc;
   V.stream.getTracks().forEach(t => pc.addTrack(t, V.stream));
   pc.onicecandidate = e => { if (e.candidate) sig(uid, { c: e.candidate.toJSON() }).catch(() => {}); };
-  pc.ontrack = e => { let a = document.getElementById('au_' + uid); if (!a) { a = h('audio', { id: 'au_' + uid, autoplay: 'autoplay' }); document.body.appendChild(a); } a.srcObject = e.streams[0]; a.play().catch(() => {}); };
-  pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed') { closePc(uid); setTimeout(voiceSync, 1500); } };
+  pc.ontrack = e => { let a = document.getElementById('au_' + uid); if (!a) { a = h('audio', { id: 'au_' + uid, autoplay: 'autoplay' }); document.body.appendChild(a); } a.srcObject = e.streams[0]; a.play().catch(() => { V.st[uid] = 'tap'; renderVoiceBar(); }); };
+  pc.onconnectionstatechange = () => { V.st[uid] = pc.connectionState; renderVoiceBar(); if (pc.connectionState === 'failed') { closePc(uid); V.st[uid] = 'failed'; renderVoiceBar(); } };
+  V.st[uid] = 'connecting'; setTimeout(() => { if (V.pcs[uid] === pc && pc.connectionState !== 'connected') { V.st[uid] = 'slow'; renderVoiceBar(); } }, 15000);
   if (initiator) pc.createOffer().then(o => pc.setLocalDescription(o)).then(() => sig(uid, { d: pc.localDescription.toJSON() })).catch(() => {});
   return pc;
 }
-function closePc(uid) { const pc = V.pcs[uid]; if (pc) { try { pc.close(); } catch (e) {} delete V.pcs[uid]; } const a = document.getElementById('au_' + uid); if (a) a.remove(); }
+function closePc(uid) { delete V.st[uid]; const pc = V.pcs[uid]; if (pc) { try { pc.close(); } catch (e) {} delete V.pcs[uid]; } const a = document.getElementById('au_' + uid); if (a) a.remove(); }
 async function onSignal(m) {
   if (!V.on) return; const uid = m.from; let d; try { d = JSON.parse(m.data); } catch (e) { return; }
   try {
@@ -761,5 +764,6 @@ async function onSignal(m) {
   } catch (e) {}
 }
 window.addEventListener('pagehide', () => { try { if (S.code) leaveRoomLocal(); } catch (e) {} });
+document.addEventListener('click', () => { document.querySelectorAll('audio[id^=au_]').forEach(a => a.play().catch(() => {})); Object.keys(V.st).forEach(u => { if (V.st[u] === 'tap') V.st[u] = 'connected'; }); });
 
 </script></body></html>
